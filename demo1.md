@@ -1,6 +1,4 @@
-# demo1
-
-## 说明
+# 说明
 
 <div align="center"><img src="https://p.qlogo.cn/zc_icon/0/17e33075c1f2fc7cf4534101a18b09e416282371897452/0.png" alt="demo1 preview"  /></div>
 
@@ -13,7 +11,7 @@ top.mashiros.3rd-party-style-demo.advp
  │   └── Style.qml
  └── package.json
 ```
-## *package.json*
+# *package.json*
 在根目录下新建*package.json*文件。此文件为SAO Utils 2的插件声明文件，ADV-Plugin会自动识别`catalog`为`top.mashiros.advp-style`的`resources`，并识别`entry`路径下的*Style.qml*与*Config.qml*（可选，如无配置需求可不创建）。
 *package.json*文件示例如下。
 
@@ -54,7 +52,7 @@ top.mashiros.3rd-party-style-demo.advp
 
 注：<font color='#f5a623'>一个Style对应`resources`中的一个资源值，可在一个插件内定义多个Style值（如demo2）。</font>
 
-## *Style.qml*
+# *Style.qml*
 好了，*package.json*已经创建完毕，我们开始编写实际代码了。这一步可能需要一些QML与Canvas的知识，网络上有关的教程还是很多的。
 下面为**demo1**的*Style.qml*代码实现，其功能为动态显示左右声道音量大小。代码功能说明写在了注释里。
 
