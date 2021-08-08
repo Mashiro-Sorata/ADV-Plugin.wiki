@@ -1,6 +1,4 @@
-# demo2
-
-## 说明
+# 说明
 
 <div align="center"><img src="https://p.qlogo.cn/zc_icon/0/5a4b53837d0debc26e26a1895cc4802b16284484276385/0.png" style="zoom:80%;" /></div>
 
@@ -17,7 +15,7 @@ top.mashiros.3rd-party-style-demo.advp
  └── package.json
 ```
 
-## *package.json*
+# *package.json*
 
 修改**demo1**中的*package.json*文件，在`resources`中加入**demo2**新增的Style，如下所示。
 
@@ -56,7 +54,7 @@ top.mashiros.3rd-party-style-demo.advp
 }
 ```
 
-## *Style.qml*
+# *Style.qml*
 
 *package.json*更新完成，现在在**demo1**的基础上加入颜色与幅度调节设置项。这里我们需要用到`StyleAPI`的属性`configs`来读取*Config.qml*中的设置项。方法为：需要读取的Preference设置项的`name`作为`configs`的键值。如需要读取下面`ColorPreference`的值，则其对应值为`configs["Color"]`。
 
@@ -119,7 +117,7 @@ StyleAPI {
 }
 ```
 
-## *Config.qml*
+# *Config.qml*
 
 此文件为选项配置文件，让Style增加更多可自定义的设置项。此文件需要在`resources`定义的`entry`目录下。
 
