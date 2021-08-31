@@ -60,7 +60,7 @@ top.mashiros.3rd-party-style-demo.advp
 
 ```qml
 P.ColorPreference {
-	name: "Color"
+    name: "Color"
     label: qsTr("颜色")
     defaultValue: "red"
 }
