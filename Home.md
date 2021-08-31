@@ -9,9 +9,9 @@
 
 ```powershell
 top.mashiros.3rd-party-style-demo.advp
- ├── demo1				(示例文件夹)
+ ├── demo1			 (示例文件夹)
  │   └── Style.qml		 (必须)
- ├── demo2				(示例文件夹)
+ ├── demo2			 (示例文件夹)
  │   ├── Config.qml		 (可选)
  │   └── Style.qml		 (必须)
  └── package.json		 (必须)
