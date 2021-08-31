@@ -74,7 +74,7 @@ import QtQuick 2.12
 import "../../top.mashiros.widget.advp/qml/api"
 
 StyleAPI {
-    //幅度比例系数，configs为Config.qml的设置项的值
+    //幅度比例系数，读取Config.qml的设置项"幅度比例"的值
     readonly property real am_ratio: 400/configs["AM Ratio"]
 
     //音频数据更新时的处理代码，参数是长度为129的数组data
