@@ -1,40 +1,60 @@
-# 频谱样式开发
+# Style Development
 
-上面介绍了ADV-Plugin的一些配置项，现在我们将从零开始一个完整的第三方Style开发的项目。
-第三方的Style是SAO Utils 2中的一个插件形式存在，ADV-Plugin会自动识别`catalog`为`top.mashiros.advp-style`的Style插件。
+Now we will develop a complete third-party spectrum style project from scratch.
 
-## 目录结构
+The third-party spectrum style is implemented as a plugin in SAO Utils 2. The ADV-Plugin will recognize the spectrum style plugin with `catalog` (`top.mashiros.advp-style`) and add it to the list of style options.
 
-一个完整的项目目录示例如下，这个Style插件内包含：
+## Directory Structure
+
+An example of a complete project directory is as follows.
 
 ```powershell
 top.mashiros.3rd-party-style-demo.advp
- ├── demo1			 (示例文件夹)
- │   └── Style.qml		 (必须)
- ├── demo2			 (示例文件夹)
- │   ├── Config.qml		 (可选)
- │   └── Style.qml		 (必须)
- └── package.json		 (必须)
+ ├── Demo1.qml
+ ├── Demo2.qml
+ └── package.json
 ```
+Where `package.json` is the plugin declaration file of SAO Utils 2, `Demo1.qml` is the style file of Demo1, and `Demo2.qml` is the style file of Demo2.
 
-* `package.json`：<font color='red'>必须</font>，SAO Utils 2的插件定义文件
-* `Style.qml`：<font color='red'>必须</font>，Style插件入口文件
-* `Config.qml`：可选，为Style插件定义配置项
 
-## 开发接口(API)
+## Development Interface(API)
 
-ADV-Plugin提供了`StyleAPI`组件与`CfgAPI`组件作为接口使用。
+**It is recommended to turn on the "Show Logging Window" in "Developer Options" during development in order to locate errors.**
 
-* `StyleAPI`：Canvas组件的封装。下面为一些常用的属性与函数。
-  * `width`：只读，画布的宽度，也为插件的显示宽度。
-  * `height`：只读，画布的长度，也为插件的显示长度。
-  * `context`：只读，Canvas的2D上下文。
-  * `configs`：只读，若此Style的路径下有*Config.qml*，则其值为`CfgAPI`的设置值(JSON格式)；否则为`undefined`。
-  * `onAudioDataUpdeted`：可写，数据更新时的处理代码，带有一个长度为129数组参数：`data`。前64个数据为左声道FFT数据，后64个数据为右声道FFT数据，每一个声道的FFT数据位从低到高对应频谱频率的由低到高。最后一个数据为动态归一化的峰值数据（自动归一化时，第i个频谱数据大小 = data[i] / data[128]）。
-  * `onConfigsUpdated`：可写，属性`configs`或者`context`改变时的处理代码，函数无参数。
-  * `requestPaint`：函数，调用此函数使Canvas绘制图形。
-* `CfgAPI`：NERvGear.Preferences.DialogPreference的封装，插件设置项的API，支持NERvGear.Preferences中的各种Preference样式。
-  * `version`：可写，版本号，默认为`""`。防止选项更改后加载历史选项值导致的插件错误，版本号更新后会自动加载最新选项的默认值。可在选项列表的最上方查看到`version`值，若为空则不显示。
-  * `cfg_height`：可写，设置页面的高度，默认为580。
+The interface of ADV-Plugin generally uses `QtObject`, which must include the three properties `style` (`Component` type), `preference` (`Component` type) and `defaultValues` (`var` type), and can be used directly with the provided `AdvpStyleTemplate.qml` component (need to import the API path: `top.mashiros.widget.advp/qml/api`). 
 
-更多属性与方法可参考QML中的canvas组件，细节可参考demo与SAO Utils 2的官方开发说明。
+### `style` Property
+The `style` property of `AdvpStyleTemplate` is the `Component` type, which is the component displayed in the widget. Generally, you can use the `AdvpCanvasTemplate.qml` component under the `top.mashiros.widget.advp/qml/api` path, which is a wrapper for the `Canvas` component. 
+
+Here are some of its common properties and functions.
+- `width`: Read-only, the width of the canvas, and also the display width of the widget.
+- `height`: Read-only, the height of the canvas, and also the display height of the widget.
+- `context`: Read-only, 2D context of the Canvas.
+- `configs`: Read-only, if this style contains configuration items, the value is the value of the settings saved by the `preference` component (in JSON format); otherwise it is `undefined`.
+- `onAudioDataUpdeted`: Writable, callback function for data update with an array parameter of length 129: `data`. The first 64 data are the FFT data of left channel and the last 64 data are the FFT data of right channel, with the FFT data of each channel from low to high corresponding to the spectrum frequency from low to high. The last data of the array is the dynamically normalized peak data (`data[i]/data[128]` for auto-normalization).
+- `onConfigsUpdated`: Writable, callback function when the property `configs` or `context` is changed, function with no arguments.
+- `requestPaint`：function, call this function to make the Canvas draw the figure.
+
+### `defaultValues` Property
+The `defaultValues` property of `AdvpStyleTemplate` is of `var` type and is the default value of the `preference` configuration. Since the default value of the widget is `defaultValues`, it is recommended to use the value in `defaultValues` for the default value in the `preference` component.
+
+### `preference` Property
+The `preference` property of `AdvpStyleTemplate` is also a component type, which is the content of configurable options for the style. It is recommended to use the `AdvpPreference.qml` component under the `top.mashiros.widget.advp/qml/api` path, which is a wrapper of `NERvGear.Preferences.PreferenceGroup`. The `version` property of the `AdvpPreference` component is the version number, and the default is the empty string `""`. The `version` value can be seen at the top of the options list, and is not displayed if it is empty.
+
+In order to avoid errors caused by the option update while preserving the user settings as much as possible, after the version number update, the historical widget setting value and the `defaultValues` property of the new version will be automatically merged and updated, the effect can be referred to `Object.assign` operation, and support the nested first-level subobject update operation, as shown below.
+
+```javascript
+Settings Before Update:
+{"demo":{"data1":1}}
+defaultValues for Update:
+{"demo":{"data1":2,"data2":3}}
+Settings After Update:
+{"demo":{"data1":1,"data2":3}}
+```
+**Note: The old setting value will overwrite the new setting value and add the new setting value, try to avoid changing the data type of the old settings to avoid errors, and try to avoid using more than two levels of object nesting, such as `{"demo":{"demo1":{"data":0}}}`.**
+
+
+More properties and methods can be found in the canvas component of QML, and the details can be found in the following demos and the official development notes of SAO Utils 2.<br>
+The development tutorials for *demo1* and *demo2* can be found in the corresponding wiki pages below.<br>
+[demo1](https://github.com/Mashiro-Sorata/ADV-Plugin/wiki/demo1)<br>
+[demo2](https://github.com/Mashiro-Sorata/ADV-Plugin/wiki/demo2)<br>
