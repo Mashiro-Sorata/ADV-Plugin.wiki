@@ -1,28 +1,26 @@
-# 说明
+# Instruction
 
-<div align="center"><img src="https://p.qlogo.cn/zc_icon/0/5a4b53837d0debc26e26a1895cc4802b16284484276385/0.png" style="zoom:80%;" /></div>
+<div align="center"><img src="https://s3.bmp.ovh/imgs/2022/05/28/b6baea08eacb789c.png" style="zoom:80%;" /></div>
 
-下面用**demo2**的例子演示怎么在同一个Style插件中新增一个Style，该Style在**demo1**的基础上加入颜色以及幅度调节设置项，如上图所示。
-**demo2**的根目录为`top.mashiros.3rd-party-style-demo.advp`，目录结构如下所示：
+The following **demo2** demonstrates how to add a new style in **demo1**. The new style is based on **demo1**, with the addition of color and amplitude configuration options, as shown in the image above.
+
+The root directory of **demo2** is shown below.
 
 ```powershell
 top.mashiros.3rd-party-style-demo.advp
- ├── demo1
- │   └── Style.qml
- ├── demo2
- │   ├── Config.qml
- │   └── Style.qml
+ ├── Demo1.qml
+ ├── Demo2.qml
  └── package.json
 ```
 
 # *package.json*
 
-修改**demo1**中的*package.json*文件，在`resources`中加入**demo2**新增的Style，如下所示。
+Modify the *package.json* file in **demo1** and add the new style resources of **demo2** in `resources`, as follows.
 
 ```json
 {
     "name": "top.mashiros.3rd-party-style-demo.advp",
-    "version": "0.0.1",
+    "version": "1.0.0",
     
     "title": {
         "en": "ADV-Plugin 3rd party style demo",
@@ -42,116 +40,114 @@ top.mashiros.3rd-party-style-demo.advp
             "location": "/3rd-party-demo1",
             "catalog": "top.mashiros.advp-style",
             "title": "3rd party Demo1",
-            "entry": "./demo1"
+            "entry": "Demo1.qml"
         },
         {
             "location": "/3rd-party-demo2",
             "catalog": "top.mashiros.advp-style",
             "title": "3rd party Demo2",
-            "entry": "./demo2"
+            "entry": "Demo2.qml"
         }
     ]
 }
 ```
 
-# *Style.qml*
+# *Demo2.qml*
 
-*package.json*更新完成，现在在**demo1**的基础上加入颜色与幅度调节设置项。这里我们需要用到`StyleAPI`的属性`configs`来读取*Config.qml*中的设置项。方法为：需要读取的Preference设置项的`name`作为`configs`的键值。如需要读取下面`ColorPreference`的值，则其对应值为`configs["Color"]`。
+*package.json* is modified, now add color and amplitude configuration options to **demo1**. Here we need to use the property `configs` of `AdvpCanvasTemplate` to read the settings. The method is to use the property `name` of the required Preference Component as the key value of the `configs` object. If we need the value of `ColorPreference` below, the value will be `configs["Color"]`.
 
 ```qml
 P.ColorPreference {
     name: "Color"
-    label: qsTr("颜色")
+    label: qsTr("Color")
     defaultValue: "red"
 }
 ```
 
-下面为**demo2**的*Style.qml*代码实现，代码功能说明写在了注释里。
-
-```qml
-import QtQuick 2.12
-//通过相对路径导入ADV-Plugin插件目录下qml/api文件夹，调用StyleAPI.qml组件
-import "../../top.mashiros.widget.advp/qml/api"
-
-StyleAPI {
-    //幅度比例系数，读取Config.qml的设置项"幅度比例"的值
-    readonly property real am_ratio: 400/configs["AM Ratio"]
-
-    //音频数据更新时的处理代码，参数是长度为129的数组data
-    onAudioDataUpdeted: {
-        //清空画布
-        context.clearRect(0, 0, width, height);
-        //左声道音量
-        let left_channel = 0;
-        //右声道音量
-        let right_channel = 0;
-        //取前128位左右声道的数据进行处理
-        for (let i=0;i<128;i++) {
-            if(i<64) {
-                //左声道FFT数据求和
-                left_channel += data[i];
-            } else {
-                //右声道FFT数据求和
-                right_channel += data[i];
-            }
-        }
-        //利用最后一位归一化系数data[128]进行动态归一化，其中400/am_ratio为最大高度值的调节系数
-        let normalize = am_ratio*data[128]/height;
-        left_channel /= normalize;
-        right_channel /= normalize;
-        //绘制左声道
-        context.fillRect(0,height,width*0.45,-left_channel);
-        //绘制右声道
-        context.fillRect(width*0.55,height,width*0.45,-right_channel);
-        //填充矩形
-        context.fill();
-        //QML Canvas绘制图形(绘制后需要显示必须调用canvas的requestPaint方法)
-        requestPaint();
-    }
-
-    //属性configs或者context改变时的处理代码，无参数
-    onConfigsUpdated: {
-        //给canvas的context赋值初始样式(填充颜色)，避免在onAudioDataUpdeted处理代码中重复调用
-        context.fillStyle = configs["Color"];
-    }
-}
-```
-
-# *Config.qml*
-
-此文件为选项配置文件，让Style增加更多可自定义的设置项。此文件需要在`resources`定义的`entry`目录下。
-
-下面为**demo2**的*Config.qml*代码实现。
+The following is the code of *Demo2.qml*.
 
 ```qml
 import QtQuick 2.12
 import NERvGear.Preferences 1.0 as P
+// Import API Components via relative paths
+import "../top.mashiros.widget.advp/qml/api"
 
-//通过相对路径导入ADV-Plugin插件目录下qml/api文件夹，调用CfgAPI.qml组件
-import "../../top.mashiros.widget.advp/qml/api"
+AdvpStyleTemplate {
+    style: AdvpCanvasTemplate {
+        // Amplitude scaling factor
+        readonly property real am_ratio: 400/configs["AM Ratio"]
 
-CfgAPI {
-    version: "0.0.1"
-    cfg_height: 500
+        // The callback code when the audio data is updated, the parameter is the array of length 129
+        onAudioDataUpdeted: {
+            // Clear the Canvas
+            context.clearRect(0, 0, width, height);
+            // Left channel volume
+            let left_channel = 0;
+            // Right channel volume
+            let right_channel = 0;
+            // Processing with the first 128 bits of data
+            for (let i=0;i<128;i++) {
+                if(i<64) {
+                    // Left channel FFT data summation
+                    left_channel += data[i];
+                } else {
+                    // Right channel FFT data summation
+                    right_channel += data[i];
+                }
+            }
+            // Dynamic normalization process, where factor "20" is the adjustment factor for the maximum 
+            let normalize = am_ratio*data[128]/height;
+            left_channel /= normalize;
+            right_channel /= normalize;
+            // Drawing the left channel
+            context.fillRect(0,height,width*0.45,-left_channel);
+            // Drawing the right channel
+            context.fillRect(width*0.55,height,width*0.45,-right_channel);
+            // Fill Canvas
+            context.fill();
+            // After drawing, you must call the canvas's requestPaint method to display it
+            requestPaint();
+        }
 
-    P.ColorPreference {
-        name: "Color"
-        label: qsTr("颜色")
-        defaultValue: "#FF4500"
+        // Callback code when the property "configs" or "context" is changed, no parameters
+        // The style settings can be updated here to avoid repeated calls in onAudioDataUpdeted
+        onConfigsUpdated: {
+            context.fillStyle = configs["Color"];
+        }
     }
 
-    P.Separator {}
+    // Set the default value of the style
+    defaultValues: {
+        // Version number, customizable, for updating
+        "Version": "1.0.0",
+        "Color": "#FF4500",
+        "AM Ratio": 20
+    }
 
-    P.SliderPreference {
-        name: "AM Ratio"
-        label: qsTr("幅度比例")
-        from: 1
-        to: 50
-        stepSize: 1
-        defaultValue: 20
-        displayValue: value + "%"
+    // The value of the "preference" property is the configuration component
+    // The "version" property and the default value of its component is recommended to use the value in "defaultValues"
+    preference: AdvpPreference {
+        version: defaultValues["Version"]
+
+        P.ColorPreference {
+            name: "Color"
+            label: qsTr("Color")
+            defaultValue: defaultValues["Color"]
+        }
+
+        P.SliderPreference {
+            name: "AM Ratio"
+            label: qsTr("AM Ratio")
+            from: 1
+            to: 50
+            stepSize: 1
+            defaultValue: defaultValues["AM Ratio"]
+            displayValue: value + "%"
+        }
     }
 }
 ```
 
-完成代码后，启动SDK程序加载挂件，切换Style到**3rd party Demo2**的选项，即可在挂件处进行预览（记得播放音频）。
+When finished, start the **SAO Utils 2** to load the widget and switch the style to the option of **3rd party Demo1** to preview at the widget (remember to play the audio).
+
+Here we have completed the development of an audio style extension that provides two styles, *demo1* and *demo2*. We look forward to more interesting audio styles shared by you.
