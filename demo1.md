@@ -61,50 +61,50 @@ The following is the code of *Demo1.qml*, whose function is to dynamically displ
 
 ```qml
 import QtQuick 2.12
-//Import API Components via relative paths
+// Import API Components via relative paths
 import "../top.mashiros.widget.advp/qml/api"
 
 AdvpStyleTemplate {
     style: AdvpCanvasTemplate {
-        //fillStyle in Canvas
+        // fillStyle in Canvas
         readonly property string line_color: "#f5a623"
 
-        //The callback code when the audio data is updated, the parameter is the array of length 129
+        // The callback code when the audio data is updated, the parameter is the array of length 129
         onAudioDataUpdeted: {
-            //Clear the Canvas
+            // Clear the Canvas
             context.clearRect(0, 0, width, height);
-            //Left channel volume
+            // Left channel volume
             let left_channel = 0;
-            //Right channel volume
+            // Right channel volume
             let right_channel = 0;
-            //Processing with the first 128 bits of data
+            // Processing with the first 128 bits of data
             for (let i=0;i<128;i++) {
                 if(i<64) {
-                    //Left channel FFT data summation
+                    // Left channel FFT data summation
                     left_channel += data[i];
                 } else {
-                    //Right channel FFT data summation
+                    // Right channel FFT data summation
                     right_channel += data[i];
                 }
             }
-            //Dynamic normalization process, where factor "20" is the adjustment factor for the maximum height
+            // Dynamic normalization process, where factor "20" is the adjustment factor for the maximum height
             let normalize = 20*data[128]/height;
             left_channel /= normalize;
             right_channel /= normalize;
-            //Drawing the left channel
+            // Drawing the left channel
             context.fillRect(0,height,width*0.45,-left_channel);
-            //Drawing the right channel
+            // Drawing the right channel
             context.fillRect(width*0.55,height,width*0.45,-right_channel);
-            //Fill Canvas
+            // Fill Canvas
             context.fill();
-            //After drawing, you must call the canvas's requestPaint method to display it.
+            // After drawing, you must call the canvas's requestPaint method to display it
             requestPaint();
         }
 
-        //Callback code when the property "configs" or "context" is changed, no parameters
-        //The style settings can be updated here to avoid repeated calls in onAudioDataUpdeted
+        // Callback code when the property "configs" or "context" is changed, no parameters
+        // The style settings can be updated here to avoid repeated calls in onAudioDataUpdeted
         onConfigsUpdated: {
-            //Set the fill color of Canvas
+            // Set the fill color of Canvas
             context.fillStyle = line_color;
         }
     }
